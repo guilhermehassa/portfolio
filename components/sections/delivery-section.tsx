@@ -3,11 +3,14 @@
 import { useRef } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useYearsOfExperience } from "@/hooks/use-years-of-experience";
+import { fillYears } from "@/lib/experience";
 
 export function DeliverySection() {
   const { copy } = useLanguage();
   const ref = useRef<HTMLElement>(null);
   const isVisible = useScrollReveal(ref);
+  const years = useYearsOfExperience();
 
   return (
     <section
@@ -52,7 +55,7 @@ export function DeliverySection() {
         <ul className="tech-chips mt-3">
           {copy.deliveryProfile.map((fact) => (
             <li key={fact} className="tech-chip">
-              {fact}
+              {fillYears(fact, years)}
             </li>
           ))}
         </ul>

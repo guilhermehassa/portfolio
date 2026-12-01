@@ -1,10 +1,26 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { buildDate } from "@/lib/experience";
+
+function subscribe() {
+  return () => {};
+}
+
+// Mesmo padrao do tempo de experiencia: o HTML estatico sai com o ano do
+// build e o cliente troca pelo ano atual sem divergencia de hidratacao.
+function useCurrentYear(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => new Date().getFullYear(),
+    () => buildDate().getFullYear()
+  );
+}
 
 export function SiteFooter() {
   const { copy } = useLanguage();
-  const year = new Date().getFullYear();
+  const year = useCurrentYear();
 
   return (
     <footer className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Keyboard, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -12,6 +13,8 @@ interface ProjectsCarouselProps {
   visitLabel: string;
   paginationLabel: string;
   ringRadius: number;
+  /** Troca automatica parada pelo botao de pausa ou por prefers-reduced-motion. */
+  paused: boolean;
   onSwiperReady: (swiper: SwiperType) => void;
   onProgressChange: (strokeDashoffset: number, circumference: number) => void;
 }
@@ -21,10 +24,27 @@ export default function ProjectsCarousel({
   visitLabel,
   paginationLabel,
   ringRadius,
+  paused,
   onSwiperReady,
   onProgressChange,
 }: ProjectsCarouselProps) {
   const hasMultipleProjects = projects.length > 1;
+  const [swiper, setSwiper] = useState<SwiperType | null>(null);
+
+  // stop()/start() em vez de pause()/resume(): o autoplay do Swiper retoma
+  // sozinho uma pausa interna (ao tirar o mouse, ao voltar para a aba, ao fim
+  // de uma transicao), mas ignora tudo isso enquanto estiver parado. Parado,
+  // o anel de progresso deixa de receber eventos e fica congelado.
+  useEffect(() => {
+    if (!swiper || swiper.destroyed || !swiper.autoplay) {
+      return;
+    }
+    if (paused && swiper.autoplay.running) {
+      swiper.autoplay.stop();
+    } else if (!paused && !swiper.autoplay.running && hasMultipleProjects) {
+      swiper.autoplay.start();
+    }
+  }, [paused, swiper, hasMultipleProjects]);
 
   return (
     <Swiper
@@ -62,6 +82,7 @@ export default function ProjectsCarousel({
           paginationEl.setAttribute("aria-label", paginationLabel);
         }
         onSwiperReady(swiper);
+        setSwiper(swiper);
       }}
       onAutoplayTimeLeft={(swiper, time) => {
         const autoplayConfig = swiper.params.autoplay;

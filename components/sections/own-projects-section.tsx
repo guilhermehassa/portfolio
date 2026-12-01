@@ -5,6 +5,24 @@ import { useRef } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
+function ExternalArrow() {
+  return (
+    <svg
+      className="ml-2 h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M9 7h8v8" />
+    </svg>
+  );
+}
+
 export function OwnProjectsSection() {
   const { copy } = useLanguage();
   const ref = useRef<HTMLElement>(null);
@@ -80,28 +98,56 @@ export function OwnProjectsSection() {
                 ))}
               </dl>
 
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary self-start"
-                aria-label={`${copy.ownProjectVisitLabel} ${project.name} - ${project.urlLabel}`}
-              >
-                {copy.ownProjectVisitLabel} {project.urlLabel}
-                <svg
-                  className="ml-2 h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary"
                 >
-                  <path d="M7 17 17 7" />
-                  <path d="M9 7h8v8" />
-                </svg>
-              </a>
+                  {copy.ownProjectVisitLabel} {project.urlLabel}
+                  <ExternalArrow />
+                </a>
+                {project.secondaryLinks?.map((link) => (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-secondary"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+
+        {/* Projetos curtos: so nome, descricao e links. */}
+        {copy.shortProjects.map((project) => (
+          <article
+            key={project.name}
+            className="own-project glass-panel border border-slate-200/80 dark:border-slate-700"
+          >
+            <div className="own-project-body">
+              <div className="space-y-2">
+                <h3 className="own-project-tagline">{project.name}</h3>
+                <p className="own-project-summary">{project.description}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {project.links.map((link) => (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-secondary"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
             </div>
           </article>
         ))}

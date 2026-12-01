@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   // Mantem as URLs sem barra final; o Caddy resolve /rota -> /rota.html via
   // try_files (ver bloco do Caddyfile no README).
   trailingSlash: false,
+  // Data do build, embutida no bundle: o tempo de experiencia do HTML estatico
+  // e calculado com ela e o cliente recalcula com a data do visitante
+  // (ver lib/experience.ts).
+  env: {
+    BUILD_TIMESTAMP: new Date().toISOString(),
+  },
 };
 
 export default nextConfig;

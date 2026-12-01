@@ -1,48 +1,23 @@
-const ICON_SOURCE_OVERRIDES: Record<string, string> = {
-  css3: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
-  visualstudiocode:
-    "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg",
-  microsoftazure:
-    "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-};
+/**
+ * Icones da stack servidos do proprio dominio, em public/icons/tech/<slug>.svg,
+ * ja com a cor oficial aplicada. Origem:
+ * - Simple Icons v16.39.0 (pacote npm simple-icons@16.39.0, icons/<slug>.svg),
+ *   com o hex oficial do pacote nessa versao aplicado como fill;
+ * - Devicon v2.18.0 (tag v2.18.0 de devicons/devicon), para css3
+ *   (icons/css3/css3-original.svg) e microsoftazure (icons/azure/azure-original.svg),
+ *   que nao existem no Simple Icons dessa versao.
+ * Zustand fica com as iniciais: o unico icone disponivel (Devicon) e uma
+ * ilustracao de 124 KB, pesada demais para um chip de 16 px.
+ * Item sem icone (sem `icon` em lib/content.ts) mostra as iniciais.
+ * Para trocar um icone, troque tambem o nome do arquivo: o servidor pode
+ * guarda-lo em cache por muito tempo.
+ */
 
-const ICON_COLORS: Record<string, string> = {
-  html5: "e34f26",
-  css3: "1572b6",
-  sass: "cc6699",
-  javascript: "f7df1e",
-  typescript: "3178c6",
-  tailwindcss: "06b6d4",
-  php: "777bb4",
-  react: "61dafb",
-  nextdotjs: "000000",
-  bootstrap: "7952b3",
-  angular: "dd0031",
-  laravel: "ff2d20",
-  wordpress: "21759b",
-  woocommerce: "96588a",
-  graphql: "e10098",
-  hubspot: "ff7a59",
-  googletagmanager: "246fdb",
-  git: "f05032",
-  github: "181717",
-  visualstudiocode: "007acc",
-  figma: "f24e1e",
-  postman: "ff6c37",
-  vercel: "000000",
-  microsoftazure: "0078d4",
-};
-
-export const DARK_INVERT_ICONS = new Set(["nextdotjs", "github", "vercel"]);
+/** Icones monocromaticos escuros, invertidos no tema escuro. */
+export const DARK_INVERT_ICONS = new Set(["nextdotjs", "github", "vercel", "prisma"]);
 
 export function getTechIconUrl(icon: string): string {
-  const overrideSrc = ICON_SOURCE_OVERRIDES[icon];
-  if (overrideSrc) {
-    return overrideSrc;
-  }
-
-  const color = ICON_COLORS[icon];
-  return color ? `https://cdn.simpleicons.org/${icon}/${color}` : `https://cdn.simpleicons.org/${icon}`;
+  return `/icons/tech/${icon}.svg`;
 }
 
 export function getInitials(label: string): string {

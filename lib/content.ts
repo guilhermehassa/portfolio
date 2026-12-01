@@ -15,6 +15,8 @@ export interface Project {
   url: string;
   description: string;
   image: string;
+  /** Versoes responsivas da imagem (atributo srcset), quando existirem. */
+  imageSrcSet?: string;
   imageAlt: string;
   /** Kept for fidelity with the original data shape; not read by any component. */
   imageMode?: "background";
@@ -37,6 +39,11 @@ export interface OwnProjectStat {
   label: string;
 }
 
+export interface ExternalLink {
+  label: string;
+  url: string;
+}
+
 /** Produto autoral: sem repositorio (codigo privado), so link, logo e resumo. */
 export interface OwnProject {
   name: string;
@@ -53,12 +60,15 @@ export interface OwnProject {
   highlightsTitle: string;
   highlights: OwnProjectHighlight[];
   stats: OwnProjectStat[];
+  /** Links secundarios exibidos ao lado do CTA principal. */
+  secondaryLinks?: ExternalLink[];
 }
 
-export interface Experience {
-  company: string;
-  period: string;
-  summary: string;
+/** Projeto autoral em bloco curto: nome, descricao e links. */
+export interface ShortProject {
+  name: string;
+  description: string;
+  links: ExternalLink[];
 }
 
 export interface LocaleContent {
@@ -68,6 +78,7 @@ export interface LocaleContent {
   brand: string;
   role: string;
   heroTitle: string;
+  /** Traz o marcador {years}, trocado pelo tempo de experiencia (lib/experience.ts). */
   heroText: string;
   ctaPrimary: string;
   ctaSecondary: string;
@@ -84,11 +95,8 @@ export interface LocaleContent {
   deliveryPipeline: string[];
   deliveryPractices: PracticeItem[];
   deliveryProfileLabel: string;
+  /** Itens podem trazer o marcador {years}, trocado pelo tempo de experiencia. */
   deliveryProfile: string[];
-  /** Section not currently rendered (dropped from the layout upstream); data kept for fidelity. */
-  sectionAreasTitle: string;
-  sectionAreasText: string;
-  strengths: string[];
   sectionProjectsTitle: string;
   sectionProjectsText: string;
   projectsCarouselHint: string;
@@ -96,6 +104,10 @@ export interface LocaleContent {
   projectsNextLabel: string;
   projectsPrevShort: string;
   projectsNextShort: string;
+  projectsPauseLabel: string;
+  projectsResumeLabel: string;
+  projectsPauseShort: string;
+  projectsResumeShort: string;
   projectsCarouselLabel: string;
   projectVisitLabel: string;
   projects: Project[];
@@ -103,10 +115,7 @@ export interface LocaleContent {
   sectionOwnProjectsText: string;
   ownProjectVisitLabel: string;
   ownProjects: OwnProject[];
-  /** Section not currently rendered (dropped from the layout upstream); data kept for fidelity. */
-  sectionExperienceTitle: string;
-  sectionExperienceText: string;
-  experiences: Experience[];
+  shortProjects: ShortProject[];
   sectionContactTitle: string;
   sectionContactText: string;
   channelsLabel: string;
@@ -141,85 +150,111 @@ export interface LocaleContent {
   footerText: string;
 }
 
+/** Imagem de projeto em WebP, nas larguras de 680 e 1360 px. */
+function projectImage(slug: string): Pick<Project, "image" | "imageSrcSet"> {
+  const base = `/images/projects/${slug}`;
+  return {
+    image: `${base}-1360.webp`,
+    imageSrcSet: `${base}-680.webp 680w, ${base}-1360.webp 1360w`,
+  };
+}
+
+/** Itens da stack, iguais nos dois idiomas; so os titulos dos grupos mudam. */
+const TECH_ITEMS = {
+  core: [
+    { name: "HTML5", icon: "html5" },
+    { name: "CSS3", icon: "css3" },
+    { name: "Sass", icon: "sass" },
+    { name: "JavaScript", icon: "javascript" },
+    { name: "TypeScript", icon: "typescript" },
+    { name: "Tailwind CSS", icon: "tailwindcss" },
+    { name: "styled-components", icon: "styledcomponents" },
+    { name: "PHP", icon: "php" },
+  ],
+  frameworks: [
+    { name: "React", icon: "react" },
+    { name: "Next.js", icon: "nextdotjs" },
+    { name: "Bootstrap", icon: "bootstrap" },
+    { name: "Laravel", icon: "laravel" },
+    { name: "WordPress", icon: "wordpress" },
+  ],
+  backend: [
+    { name: "Node.js", icon: "nodedotjs" },
+    { name: "PostgreSQL", icon: "postgresql" },
+    { name: "MySQL", icon: "mysql" },
+    { name: "Prisma", icon: "prisma" },
+  ],
+  componentsAndTesting: [
+    { name: "Storybook", icon: "storybook" },
+    { name: "Zustand" },
+    { name: "TanStack Query", icon: "reactquery" },
+    { name: "Vitest", icon: "vitest" },
+    { name: "React Testing Library", icon: "testinglibrary" },
+  ],
+  content: [
+    { name: "WooCommerce", icon: "woocommerce" },
+    { name: "ACF" },
+    { name: "CF7" },
+    { name: "WPML" },
+    { name: "Yoast SEO" },
+    { name: "CPTs" },
+  ],
+  integrations: [
+    { name: "REST APIs" },
+    { name: "GraphQL", icon: "graphql" },
+    { name: "Webhooks" },
+    { name: "HubSpot", icon: "hubspot" },
+    { name: "RD Station" },
+    { name: "GTM", icon: "googletagmanager" },
+  ],
+  tools: [
+    { name: "Git", icon: "git" },
+    { name: "GitHub", icon: "github" },
+    { name: "GitHub Actions", icon: "githubactions" },
+    { name: "Docker", icon: "docker" },
+    { name: "Figma", icon: "figma" },
+    { name: "Vercel", icon: "vercel" },
+    { name: "Azure", icon: "microsoftazure" },
+  ],
+} satisfies Record<string, TechItem[]>;
+
+const LANDING_KIT_URLS = {
+  code: "https://github.com/guilhermehassa/landing-kit",
+  demo: "https://landing-kit-orcin.vercel.app/",
+  storybook: "https://landing-kit-orcin.vercel.app/storybook/",
+};
+
+const AGENDARIUM_CASE_URL = "https://github.com/guilhermehassa/agendarium-case";
+
 export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
   "pt-BR": {
     langCode: "pt-BR",
-    pageTitle: "Guilherme Hassã - Desenvolvedor Web",
+    pageTitle: "Guilherme Hassã - Desenvolvedor Front-end Pleno",
     pageDescription:
-      "Landing page profissional de Guilherme Hassã, desenvolvedor web com foco em performance, experiência e resultado.",
+      "Portfolio de Guilherme Hassã, Desenvolvedor Front-end Pleno (React, TypeScript e Next.js): projetos para clientes, o SaaS autoral Agendarium, stack e contato.",
     brand: "Guilherme Hassã",
-    role: "Desenvolvedor Web",
-    heroTitle: "Projetos Web focados em usabilidade e resultado.",
+    role: "Desenvolvedor Front-end Pleno",
+    heroTitle: "Desenvolvedor Front-end Pleno · React, TypeScript e Next.js",
     heroText:
-      "Mais de 5 anos de experiência em produtos digitais diversos: landing pages, sites institucionais, blogs, e-mail marketing, e-commerces e saas completos. Atuação desde a concepção até a publicação do projeto.",
+      "Sou desenvolvedor front-end, com {years} anos como desenvolvedor web (desde 2022). Trabalho com React, TypeScript e Next.js no front-end e, quando o projeto pede, com Node.js, PHP/Laravel e SQL no back-end. Meu diferencial é entender de conversão, tracking e integrações de marketing.",
     ctaPrimary: "Entre em contato",
     ctaSecondary: "Projetos Relevantes",
     portraitAlt: "Foto profissional de Guilherme Hassã",
     sectionTechTitle: "Tecnologias e Ferramentas",
     sectionTechText:
-      "Leque de tecnologias e ferramentas que domino para realizar entregas relevantes aos clientes.",
+      "Tecnologias e ferramentas que usei em projetos reais.",
     techGroups: [
-      {
-        title: "Base",
-        items: [
-          { name: "HTML5", icon: "html5" },
-          { name: "CSS3", icon: "css3" },
-          { name: "Sass", icon: "sass" },
-          { name: "JavaScript", icon: "javascript" },
-          { name: "TypeScript", icon: "typescript" },
-          { name: "Tailwind CSS", icon: "tailwindcss" },
-          { name: "PHP", icon: "php" },
-        ],
-      },
-      {
-        title: "Frameworks e CMS",
-        items: [
-          { name: "React", icon: "react" },
-          { name: "Next.js", icon: "nextdotjs" },
-          { name: "Bootstrap", icon: "bootstrap" },
-          { name: "Angular", icon: "angular" },
-          { name: "Laravel", icon: "laravel" },
-          { name: "WordPress", icon: "wordpress" },
-        ],
-      },
-      {
-        title: "E-commerce e conteúdo",
-        items: [
-          { name: "WooCommerce", icon: "woocommerce" },
-          { name: "ACF" },
-          { name: "CF7" },
-          { name: "WPML" },
-          { name: "Yoast SEO" },
-          { name: "CPTs" },
-        ],
-      },
-      {
-        title: "Integrações e workflow",
-        items: [
-          { name: "REST APIs" },
-          { name: "GraphQL", icon: "graphql" },
-          { name: "Webhooks" },
-          { name: "HubSpot", icon: "hubspot" },
-          { name: "RD Station" },
-          { name: "GTM", icon: "googletagmanager" },
-        ],
-      },
-      {
-        title: "Ferramentas",
-        items: [
-          { name: "Git", icon: "git" },
-          { name: "GitHub", icon: "github" },
-          { name: "VSCode", icon: "visualstudiocode" },
-          { name: "Figma", icon: "figma" },
-          { name: "Postman", icon: "postman" },
-          { name: "Vercel", icon: "vercel" },
-          { name: "Azure", icon: "microsoftazure" },
-        ],
-      },
+      { title: "Base", items: TECH_ITEMS.core },
+      { title: "Frameworks e CMS", items: TECH_ITEMS.frameworks },
+      { title: "Back-end e dados", items: TECH_ITEMS.backend },
+      { title: "Componentes, estado e testes", items: TECH_ITEMS.componentsAndTesting },
+      { title: "E-commerce e conteúdo", items: TECH_ITEMS.content },
+      { title: "Integrações e workflow", items: TECH_ITEMS.integrations },
+      { title: "Ferramentas", items: TECH_ITEMS.tools },
     ],
-    sectionAiTitle: "Desenvolvimento com IA",
+    sectionAiTitle: "Desenvolvimento assistido por IA",
     sectionAiText:
-      "IA como parte do processo de engenharia, não como gerador de código avulso: ferramental versionado no repositório, contexto controlado e revisão humana antes do merge.",
+      "Uso Claude Code, Cursor, GitHub Copilot, Codex e Google Antigravity como parte do processo de engenharia, não como gerador de código avulso: agentes de IA (subagents, skills, MCP), documentação como contexto e revisão crítica do código gerado antes do merge.",
     aiPractices: [
       {
         title: "Agentes especializados por domínio",
@@ -277,7 +312,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
       },
       {
         title: "Testes e tipos como rede de segurança",
-        text: "TypeScript estrito e suíte automatizada rodando no CI a cada push. Refatorar deixa de ser aposta e a regressão aparece antes do cliente.",
+        text: "TypeScript estrito e suíte automatizada rodando no CI a cada push.",
       },
       {
         title: "Git com escopo fechado",
@@ -286,86 +321,79 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
     ],
     deliveryProfileLabel: "Para contratação",
     deliveryProfile: [
-      "5+ anos em produtos digitais",
+      "{years} anos como desenvolvedor web (desde 2022)",
       "Do discovery ao deploy",
-      "Inglês avançado",
+      "Inglês intermediário: leitura e escrita técnica",
       "Agile / Scrum",
-      "Remoto: times nacionais e internacionais",
-    ],
-    sectionAreasTitle: "Área de Atuação",
-    sectionAreasText:
-      "Construo soluções digitais que funcionam em produção, escalam com o negócio e são fáceis de manter (seja para um projeto pontual ou para um time que precisa de reforço).",
-    strengths: [
-      "E-commerce e produto digital: WooCommerce, Next.js e integrações com ERP, CRM e gateways em operações reais de venda.",
-      "WordPress avançado: temas customizados, plugins, ACF, WPML, APIs e projetos multilíngues de alta complexidade.",
-      "Performance técnica: refatoração orientada a resultado, código limpo e entregas sem regressão em produção.",
-      "Inglês avançado e experiência em Agile/Scrum; disponível para times nacionais e internacionais.",
+      "Projeto multilíngue para marca global (MED-EL)",
     ],
     sectionProjectsTitle: "Projetos Relevantes",
-    sectionProjectsText: "Projetos relevantes que atuei durante minha carreira.",
+    sectionProjectsText: "Projetos relevantes em que atuei durante minha carreira.",
     projectsCarouselHint: "",
     projectsPrevLabel: "Projeto anterior",
     projectsNextLabel: "Próximo projeto",
     projectsPrevShort: "Anterior",
     projectsNextShort: "Próximo",
+    projectsPauseLabel: "Pausar a troca automática de projetos",
+    projectsResumeLabel: "Retomar a troca automática de projetos",
+    projectsPauseShort: "Pausar",
+    projectsResumeShort: "Retomar",
     projectsCarouselLabel: "Carrossel de projetos relevantes",
     projectVisitLabel: "Ver projeto",
     projects: [
       {
         name: "Pátio Batel",
         url: "https://patiobatel.com.br",
-        description:
-          "Redesign da homepage orientado a UX para aumentar engajamento e conversão. Desenvolvido em WordPress com Foundation e PHP.",
-        image: "/images/projects/patio-batel-composite.png",
+        description: "Redesign da homepage em WordPress, com Foundation e PHP.",
+        ...projectImage("patio-batel"),
         imageAlt: "Preview do projeto Pátio Batel",
         imageMode: "background",
-        tags: ["WordPress", "PHP", "Foundation", "UX"],
+        tags: ["Coopers Digital Production", "WordPress", "PHP", "Foundation", "UX"],
       },
       {
         name: "Paraná Banco Investimentos",
         url: "https://paranabancoinvestimentos.com.br",
         description:
-          "Frontend em Next.js com styled-components e SASS, integrado a WordPress, GTM e CRM para aquisição digital.",
-        image: "/images/projects/parana-investimentos-composite.png",
+          "Front-end em Next.js e React (styled-components, SASS) consumindo WordPress headless via GraphQL, com GTM e CRM.",
+        ...projectImage("parana-investimentos"),
         imageAlt: "Preview do projeto Paraná Banco Investimentos",
         imageMode: "background",
-        tags: ["Next.js", "WordPress", "GTM", "CRM"],
+        tags: ["Coopers Digital Production", "Next.js", "GraphQL", "WordPress headless", "GTM", "CRM"],
       },
       {
-        name: "HearBetter - Medel",
+        name: "HearBetter (MED-EL)",
         url: "https://hearbetter.medel.com",
         description:
-          "Plataforma multilíngue de alta complexidade para marca global de saúde auditiva, com ACF, WPML e APIs customizadas.",
-        image: "/images/projects/hearbetter-composite.png",
-        imageAlt: "Preview do projeto HearBetter - Medel",
+          "Plataforma em 4 idiomas para marca global de saúde auditiva, com WordPress, ACF, WPML e APIs em PHP.",
+        ...projectImage("hearbetter"),
+        imageAlt: "Preview do projeto HearBetter (MED-EL)",
         imageMode: "background",
-        tags: ["WordPress", "WPML", "ACF", "API"],
+        tags: ["Coopers Digital Production", "WordPress", "WPML", "ACF", "API"],
       },
       {
         name: "ThorBikes",
         url: "https://thorbikes.com.br",
         description:
-          "Catálogo com centenas de produtos integrado via API do ERP Tiny, com interface customizada em Foundation, PHP e SASS.",
-        image: "/images/projects/thorbikes-composite.png",
+          "Projeto freelance (abr–dez/2024): catálogo com mais de 1.000 produtos integrado ao ERP Tiny via API (PHP), com Foundation e SASS.",
+        ...projectImage("thorbikes"),
         imageAlt: "Preview do projeto ThorBikes",
         imageMode: "background",
-        tags: ["ERP Tiny", "API", "PHP", "SASS"],
+        tags: ["Freelance", "ERP Tiny", "API", "PHP", "SASS"],
       },
       {
         name: "Roca Cerâmica",
         url: "https://www.rocaceramica.com.br",
-        description:
-          "Evolução contínua do site WordPress com ganhos de SEO técnico e melhoria de experiência de navegação.",
-        image: "/images/projects/roca-ceramica-composite.png",
+        description: "Evolução contínua do site WordPress, com SEO técnico e manutenção.",
+        ...projectImage("roca-ceramica"),
         imageAlt: "Preview do projeto Roca Cerâmica",
         imageMode: "background",
-        tags: ["WordPress", "SEO", "Front-end", "Manutenção"],
+        tags: ["Coopers Digital Production", "WordPress", "SEO", "Front-end", "Manutenção"],
       },
       {
         name: "Dashboard Cademí",
         url: "",
         description:
-          "Dashboard SaaS responsivo com componentes padronizados e requisições assíncronas para reduzir carregamento de página.",
+          "Reconstrução da plataforma educacional, com mais de 1 milhão de usuários, em time de 5 devs, entregue em 4 meses. Criei e mantive a biblioteca de componentes e otimizei a performance de carregamento.",
         image: "/images/projects/cademi-dashboard.svg",
         imageAlt: "Preview do projeto Dashboard Cademí",
         tags: ["Laravel", "Blade", "jQuery", "Bootstrap"],
@@ -373,7 +401,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
     ],
     sectionOwnProjectsTitle: "Projetos Autorais",
     sectionOwnProjectsText:
-      "Produtos próprios, construídos do zero: modelagem de domínio, produto, interface, infraestrutura e deploy.",
+      "Projetos próprios, construídos do zero.",
     ownProjectVisitLabel: "Acessar",
     ownProjects: [
       {
@@ -382,7 +410,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
         urlLabel: "agendarium.net",
         logo: "/images/projects/agendarium-logo-horizontal.svg",
         logoAlt: "Logo do Agendarium",
-        meta: "SaaS multi-tenant · Construído solo, ponta a ponta",
+        meta: "SaaS multi-tenant · Construído sozinho entre jun e out/2026 · No ar e apto a receber clientes",
         tagline:
           "Agendamento online com horário marcado para prestadores de serviço no Brasil.",
         summary:
@@ -423,7 +451,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
           },
           {
             title: "Ciclo de conta como máquina de estados",
-            text: "Seis estados, cada transição disparada por evento — webhook, job ou ação de operador —, nunca por cálculo de relógio na leitura. O efeito de acesso é resolvido por uma única função consumida por todas as rotas.",
+            text: "Seis estados, cada transição disparada por evento — webhook, job ou ação de operador. A regra de leitura aplica o corte da suspensão como segunda camada, independente do job. O que cada estado libera é calculado por uma única função pura, usada pelas rotas públicas e pelo painel.",
           },
           {
             title: "Cobrança sem superfície PCI",
@@ -431,40 +459,24 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
           },
         ],
         stats: [
-          { value: "~59 mil", label: "linhas de TypeScript/TSX" },
-          { value: "29", label: "modelos de dados" },
-          { value: "63", label: "páginas e route handlers" },
-          { value: "253", label: "testes automatizados" },
+          { value: "139 mil", label: "linhas de TypeScript" },
+          { value: "59", label: "modelos de dados" },
+          { value: "117", label: "páginas e route handlers" },
+          { value: "697", label: "testes automatizados" },
         ],
+        secondaryLinks: [{ label: "Case técnico no GitHub (sem código)", url: AGENDARIUM_CASE_URL }],
       },
     ],
-    sectionExperienceTitle: "Experiência Recente",
-    sectionExperienceText:
-      "Atuação em produtos digitais, e-commerce e ambientes corporativos com entregas orientadas a negócio.",
-    experiences: [
+    shortProjects: [
       {
-        company: "Cademí",
-        period: "dez/2025 a mar/2026",
-        summary:
-          "Performance percebida melhorada com Laravel, jQuery e Bootstrap; refatoração de legado e AJAX para reduzir requisições desnecessárias.",
-      },
-      {
-        company: "Coopers Digital Productions",
-        period: "nov/2022 a jun/2025",
-        summary:
-          "2,5 anos entregando e-commerces, LPs, institucionais e intranets em agência digital; foco em SEO, acessibilidade e resultado de negócio.",
-      },
-      {
-        company: "Gráfica Belas Artes",
-        period: "jan/2022 a out/2022",
-        summary:
-          "Lançamento e desenvolvimento do site institucional da empresa, além de criação de materiais digitais e impressos.",
-      },
-      {
-        company: "Simpletec (freelancer)",
-        period: "out/2021 a dez/2021",
-        summary:
-          "Fundador: planejamento, design e desenvolvimento completo de soluções digitais do zero para pequenos negócios.",
+        name: "landing-kit",
+        description:
+          "Biblioteca de componentes React acessíveis para landing pages, com Storybook, testes (Vitest e React Testing Library), Zustand, Zod e TanStack Query.",
+        links: [
+          { label: "Código no GitHub", url: LANDING_KIT_URLS.code },
+          { label: "Demonstração", url: LANDING_KIT_URLS.demo },
+          { label: "Storybook", url: LANDING_KIT_URLS.storybook },
+        ],
       },
     ],
     sectionContactTitle: "Contato",
@@ -506,81 +518,36 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
     formValidationEmail: "Informe um e-mail valido para retorno.",
     formValidationPhone: "Informe um telefone valido com DDD.",
     formValidationSubject: "Selecione um assunto para a mensagem.",
-    footerText: "Guilherme Hassã - Desenvolvedor Web",
+    footerText: "Guilherme Hassã - Desenvolvedor Front-end Pleno",
   },
   en: {
     langCode: "en",
-    pageTitle: "Guilherme Hassã - Web Developer",
+    pageTitle: "Guilherme Hassã - Mid-level Front-end Developer",
     pageDescription:
-      "Professional landing page for Guilherme Hassã, a web developer focused on performance, experience and business outcomes.",
+      "Portfolio of Guilherme Hassã, Mid-level Front-end Developer (React, TypeScript and Next.js): client projects, the Agendarium SaaS, tech stack and contact.",
     brand: "Guilherme Hassã",
-    role: "Web Developer",
-    heroTitle: "Web projects focused on usability and results.",
+    role: "Mid-level Front-end Developer",
+    heroTitle: "Mid-level Front-end Developer · React, TypeScript and Next.js",
     heroText:
-      "5+ years of experience across diverse digital products: landing pages, institutional websites, blogs, email marketing, e-commerce and complete SaaS platforms. Involved from conception through to publication.",
+      "I'm a front-end developer with {years} years of experience as a web developer (since 2022). I work with React, TypeScript and Next.js on the front end and, when the project calls for it, with Node.js, PHP/Laravel and SQL on the back end. What sets me apart: I understand conversion, tracking and marketing integrations.",
     ctaPrimary: "Get in touch",
     ctaSecondary: "Relevant Projects",
     portraitAlt: "Professional portrait of Guilherme Hassã",
     sectionTechTitle: "Technologies and Tools",
     sectionTechText:
-      "The range of technologies and tools I master to deliver relevant results for clients.",
+      "Technologies and tools I have used in real projects.",
     techGroups: [
-      {
-        title: "Core",
-        items: [
-          { name: "JavaScript", icon: "javascript" },
-          { name: "TypeScript", icon: "typescript" },
-          { name: "PHP", icon: "php" },
-        ],
-      },
-      {
-        title: "Frameworks and CMS",
-        items: [
-          { name: "React", icon: "react" },
-          { name: "Next.js", icon: "nextdotjs" },
-          { name: "Angular", icon: "angular" },
-          { name: "Laravel", icon: "laravel" },
-          { name: "WordPress", icon: "wordpress" },
-        ],
-      },
-      {
-        title: "E-commerce and content",
-        items: [
-          { name: "WooCommerce", icon: "woocommerce" },
-          { name: "ACF" },
-          { name: "CF7" },
-          { name: "WPML" },
-          { name: "Yoast SEO" },
-          { name: "CPTs" },
-        ],
-      },
-      {
-        title: "Integrations and workflow",
-        items: [
-          { name: "REST APIs" },
-          { name: "GraphQL", icon: "graphql" },
-          { name: "Webhooks" },
-          { name: "HubSpot", icon: "hubspot" },
-          { name: "RD Station" },
-          { name: "GTM", icon: "googletagmanager" },
-        ],
-      },
-      {
-        title: "Tools",
-        items: [
-          { name: "Git", icon: "git" },
-          { name: "GitHub", icon: "github" },
-          { name: "VSCode", icon: "visualstudiocode" },
-          { name: "Figma", icon: "figma" },
-          { name: "Postman", icon: "postman" },
-          { name: "Vercel", icon: "vercel" },
-          { name: "Azure", icon: "microsoftazure" },
-        ],
-      },
+      { title: "Core", items: TECH_ITEMS.core },
+      { title: "Frameworks and CMS", items: TECH_ITEMS.frameworks },
+      { title: "Back end and data", items: TECH_ITEMS.backend },
+      { title: "Components, state and testing", items: TECH_ITEMS.componentsAndTesting },
+      { title: "E-commerce and content", items: TECH_ITEMS.content },
+      { title: "Integrations and workflow", items: TECH_ITEMS.integrations },
+      { title: "Tools", items: TECH_ITEMS.tools },
     ],
-    sectionAiTitle: "AI-Driven Development",
+    sectionAiTitle: "AI-Assisted Development",
     sectionAiText:
-      "AI as part of the engineering process, not as a loose code generator: tooling versioned in the repository, controlled context and human review before the merge.",
+      "I use Claude Code, Cursor, GitHub Copilot, Codex and Google Antigravity as part of the engineering process, not as a loose code generator: AI agents (subagents, skills, MCP), documentation as context and critical review of generated code before merging.",
     aiPractices: [
       {
         title: "Domain-specialized agents",
@@ -631,7 +598,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
       },
       {
         title: "Tests and types as a safety net",
-        text: "Strict TypeScript and an automated suite running in CI on every push. Refactoring stops being a gamble and regressions show up before the client does.",
+        text: "Strict TypeScript and an automated suite running in CI on every push.",
       },
       {
         title: "Git with closed scope",
@@ -640,20 +607,11 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
     ],
     deliveryProfileLabel: "For hiring",
     deliveryProfile: [
-      "5+ years in digital products",
+      "{years} years of experience as a web developer (since 2022)",
       "From discovery to deploy",
-      "Advanced English",
+      "Intermediate English: technical reading and writing",
       "Agile / Scrum",
-      "Remote: local and international teams",
-    ],
-    sectionAreasTitle: "Area of Expertise",
-    sectionAreasText:
-      "I build digital solutions that work in production, scale with the business and stay maintainable (whether for a standalone project or a team looking for reinforcement).",
-    strengths: [
-      "E-commerce and digital products: WooCommerce, Next.js and real-world integrations with ERP, CRM and payment gateways.",
-      "Advanced WordPress: custom themes, plugins, ACF, WPML, APIs and high-complexity multilingual projects.",
-      "Technical performance: outcome-driven refactoring, clean code and regression-free production delivery.",
-      "Advanced English and Agile/Scrum experience; available for national and international teams.",
+      "Multilingual project for a global brand (MED-EL)",
     ],
     sectionProjectsTitle: "Relevant Projects",
     sectionProjectsText: "Relevant projects I worked on throughout my career.",
@@ -662,72 +620,73 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
     projectsNextLabel: "Next project",
     projectsPrevShort: "Previous",
     projectsNextShort: "Next",
+    projectsPauseLabel: "Pause automatic project rotation",
+    projectsResumeLabel: "Resume automatic project rotation",
+    projectsPauseShort: "Pause",
+    projectsResumeShort: "Resume",
     projectsCarouselLabel: "Relevant projects carousel",
     projectVisitLabel: "Visit project",
     projects: [
       {
         name: "Pátio Batel",
         url: "https://patiobatel.com.br",
-        description:
-          "UX-driven homepage redesign to boost engagement and conversion, built with WordPress, Foundation and PHP.",
-        image: "/images/projects/patio-batel-composite.png",
+        description: "Homepage redesign built with WordPress, Foundation and PHP.",
+        ...projectImage("patio-batel"),
         imageAlt: "Preview of Pátio Batel project",
         imageMode: "background",
-        tags: ["WordPress", "PHP", "Foundation", "UX"],
+        tags: ["Coopers Digital Production", "WordPress", "PHP", "Foundation", "UX"],
       },
       {
         name: "Paraná Banco Investimentos",
         url: "https://paranabancoinvestimentos.com.br",
         description:
-          "Next.js frontend with styled-components and SASS, integrated with WordPress, GTM and CRM for digital acquisition.",
-        image: "/images/projects/parana-investimentos-composite.png",
+          "Next.js and React front end (styled-components, SASS) consuming headless WordPress via GraphQL, with GTM and CRM.",
+        ...projectImage("parana-investimentos"),
         imageAlt: "Preview of Paraná Banco Investimentos project",
         imageMode: "background",
-        tags: ["Next.js", "WordPress", "GTM", "CRM"],
+        tags: ["Coopers Digital Production", "Next.js", "GraphQL", "Headless WordPress", "GTM", "CRM"],
       },
       {
-        name: "HearBetter - Medel",
+        name: "HearBetter (MED-EL)",
         url: "https://hearbetter.medel.com",
         description:
-          "High-complexity multilingual platform for a global hearing health brand, using ACF, WPML and custom APIs.",
-        image: "/images/projects/hearbetter-composite.png",
-        imageAlt: "Preview of HearBetter - Medel project",
+          "Platform in 4 languages for a global hearing health brand, with WordPress, ACF, WPML and PHP APIs.",
+        ...projectImage("hearbetter"),
+        imageAlt: "Preview of HearBetter (MED-EL) project",
         imageMode: "background",
-        tags: ["WordPress", "WPML", "ACF", "API"],
+        tags: ["Coopers Digital Production", "WordPress", "WPML", "ACF", "API"],
       },
       {
         name: "ThorBikes",
         url: "https://thorbikes.com.br",
         description:
-          "Product catalog with hundreds of SKUs integrated via Tiny ERP API, with a custom interface in Foundation, PHP and SASS.",
-        image: "/images/projects/thorbikes-composite.png",
+          "Freelance project (Apr–Dec 2024): catalog with more than 1,000 products integrated with Tiny ERP via API (PHP), with Foundation and SASS.",
+        ...projectImage("thorbikes"),
         imageAlt: "Preview of ThorBikes project",
         imageMode: "background",
-        tags: ["Tiny ERP", "API", "PHP", "SASS"],
+        tags: ["Freelance", "Tiny ERP", "API", "PHP", "SASS"],
       },
       {
         name: "Roca Cerâmica",
         url: "https://www.rocaceramica.com.br",
-        description:
-          "Ongoing WordPress evolution with technical SEO gains and improved navigation experience.",
-        image: "/images/projects/roca-ceramica-composite.png",
+        description: "Ongoing evolution of the WordPress site, with technical SEO and maintenance.",
+        ...projectImage("roca-ceramica"),
         imageAlt: "Preview of Roca Cerâmica project",
         imageMode: "background",
-        tags: ["WordPress", "SEO", "Front-end", "Maintenance"],
+        tags: ["Coopers Digital Production", "WordPress", "SEO", "Front-end", "Maintenance"],
       },
       {
         name: "Cademí Dashboard",
         url: "",
         description:
-          "Responsive SaaS dashboard with standardized components and async requests to cut page load and improve maintainability.",
+          "Rebuild of an educational platform with more than 1 million users, in a team of 5 developers, delivered in 4 months. I created and maintained the component library and optimized loading performance.",
         image: "/images/projects/cademi-dashboard.svg",
         imageAlt: "Preview of Cademí Dashboard project",
         tags: ["Laravel", "Blade", "jQuery", "Bootstrap"],
       },
     ],
-    sectionOwnProjectsTitle: "Personal Products",
-    sectionOwnProjectsText:
-      "Products of my own, built from scratch: domain modeling, product, interface, infrastructure and deploy.",
+    sectionOwnProjectsTitle: "Personal Projects",
+    sectionOwnProjectsText: "Projects of my own, built from scratch.",
     ownProjectVisitLabel: "Open",
     ownProjects: [
       {
@@ -736,7 +695,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
         urlLabel: "agendarium.net",
         logo: "/images/projects/agendarium-logo-horizontal.svg",
         logoAlt: "Agendarium logo",
-        meta: "Multi-tenant SaaS · Built solo, end to end",
+        meta: "Multi-tenant SaaS · Built on my own between Jun and Oct 2026 · Live and ready for customers",
         tagline: "Online appointment scheduling for Brazilian SMB service providers.",
         summary:
           "A single product core serves multiple verticals through configuration — not through code. Each business gets a public booking page under its own URL, where customers pick a service, a professional and a time slot without calling or messaging; the owner runs schedule, staff, services, products, customer plans and billing from a dedicated dashboard. On top of it sits a platform layer: tiered subscriptions, account lifecycle wired to the payment gateway and an internal operations and support console.",
@@ -776,7 +735,7 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
           },
           {
             title: "Account lifecycle as a state machine",
-            text: "Six states, each transition triggered by an event — webhook, job or operator action — never by clock math at read time. Access is resolved by a single function consumed by every route.",
+            text: "Six states, each transition triggered by an event — webhook, job or operator action. The read rule applies the suspension cutoff as a second layer, independent of the job. What each state allows is computed by a single pure function, used by the public routes and the dashboard.",
           },
           {
             title: "Billing with no PCI surface",
@@ -784,40 +743,24 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
           },
         ],
         stats: [
-          { value: "~59k", label: "lines of TypeScript/TSX" },
-          { value: "29", label: "data models" },
-          { value: "63", label: "pages and route handlers" },
-          { value: "253", label: "automated tests" },
+          { value: "139k", label: "lines of TypeScript" },
+          { value: "59", label: "data models" },
+          { value: "117", label: "pages and route handlers" },
+          { value: "697", label: "automated tests" },
         ],
+        secondaryLinks: [{ label: "Technical case study on GitHub (no code)", url: AGENDARIUM_CASE_URL }],
       },
     ],
-    sectionExperienceTitle: "Recent Experience",
-    sectionExperienceText:
-      "Hands-on delivery across digital products, e-commerce and corporate environments.",
-    experiences: [
+    shortProjects: [
       {
-        company: "Cademí",
-        period: "Dec/2025 to Mar/2026",
-        summary:
-          "Improved perceived performance with Laravel, jQuery and Bootstrap; legacy refactoring and AJAX to reduce unnecessary requests.",
-      },
-      {
-        company: "Coopers Digital Productions",
-        period: "Nov/2022 to Jun/2025",
-        summary:
-          "2.5 years delivering e-commerce, landing pages, institutional sites and intranets at a digital agency; SEO, accessibility and business focus.",
-      },
-      {
-        company: "Gráfica Belas Artes",
-        period: "Jan/2022 to Oct/2022",
-        summary:
-          "Launched the company's institutional website and created digital and print materials from concept to delivery.",
-      },
-      {
-        company: "Simpletec (freelancer)",
-        period: "Oct/2021 to Dec/2021",
-        summary:
-          "Founder: full planning, design and development of digital solutions from scratch for small businesses.",
+        name: "landing-kit",
+        description:
+          "Accessible React component library for landing pages, with Storybook, tests (Vitest and React Testing Library), Zustand, Zod and TanStack Query.",
+        links: [
+          { label: "Code on GitHub", url: LANDING_KIT_URLS.code },
+          { label: "Demo", url: LANDING_KIT_URLS.demo },
+          { label: "Storybook", url: LANDING_KIT_URLS.storybook },
+        ],
       },
     ],
     sectionContactTitle: "Contact",
@@ -858,6 +801,6 @@ export const PORTFOLIO_CONTENT: Record<Locale, LocaleContent> = {
     formValidationEmail: "Please provide a valid email address.",
     formValidationPhone: "Please provide a valid phone number with area code.",
     formValidationSubject: "Please select a subject for your message.",
-    footerText: "Guilherme Hassã - Web Developer",
+    footerText: "Guilherme Hassã - Mid-level Front-end Developer",
   },
 };

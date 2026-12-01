@@ -455,6 +455,15 @@
   transform: translateY(0);
 }
 
+/* Movimento reduzido: as secoes aparecem ja no lugar, sem transicao. */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-animate] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ---------------------------------------------------------------------
    Ported from the legacy assets/css/overrides.css, kept deliberately
    UNLAYERED (no @layer wrapper). Tailwind v4 compiles @layer blocks to

@@ -1,25 +1,17 @@
 "use client";
 
-import { useRef } from "react";
 import { Logo } from "@/components/logo";
 import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useLanguage } from "@/components/language-provider";
-import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export function SiteHeader() {
   const { copy } = useLanguage();
-  const ref = useRef<HTMLDivElement>(null);
-  const isVisible = useScrollReveal(ref);
 
+  // Acima da dobra: sem data-animate, aparece desde o primeiro quadro.
   return (
     <header className="mx-auto w-full max-w-6xl px-4 pb-4 pt-6 sm:px-6 lg:px-8">
-      <div
-        ref={ref}
-        data-animate
-        className={`glass-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:p-5 ${isVisible ? "is-visible" : ""}`}
-        style={isVisible ? { transitionDelay: "50ms" } : undefined}
-      >
+      <div className="glass-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:p-5">
         <a href="#hero" className="inline-flex items-center gap-3">
           <Logo className="h-10 w-10 text-brand-700 dark:text-brand-300" />
           <div>

@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { Swiper as SwiperType } from "swiper";
 import { useLanguage } from "@/components/language-provider";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const ProjectsCarousel = dynamic(() => import("@/components/sections/projects-carousel"), {
@@ -22,6 +23,10 @@ export function ProjectsSection() {
   const isVisible = useScrollReveal(ref);
   const progressRef = useRef<SVGCircleElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  // null = o visitante ainda nao mexeu no botao; vale a preferencia do sistema.
+  const [userPaused, setUserPaused] = useState<boolean | null>(null);
+  const isPaused = userPaused ?? prefersReducedMotion;
 
   const hasMultipleProjects = copy.projects.length > 1;
 
@@ -50,6 +55,15 @@ export function ProjectsSection() {
             <button
               type="button"
               className="projects-control-btn"
+              aria-label={isPaused ? copy.projectsResumeLabel : copy.projectsPauseLabel}
+              disabled={!hasMultipleProjects}
+              onClick={() => setUserPaused(!isPaused)}
+            >
+              <span>{isPaused ? copy.projectsResumeShort : copy.projectsPauseShort}</span>
+            </button>
+            <button
+              type="button"
+              className="projects-control-btn"
               aria-label={copy.projectsPrevLabel}
               disabled={!hasMultipleProjects}
               onClick={() => swiperRef.current?.slidePrev()}
@@ -73,6 +87,7 @@ export function ProjectsSection() {
           visitLabel={copy.projectVisitLabel}
           paginationLabel={copy.projectsCarouselLabel}
           ringRadius={RING_RADIUS}
+          paused={isPaused}
           onSwiperReady={(swiper) => {
             swiperRef.current = swiper;
           }}
